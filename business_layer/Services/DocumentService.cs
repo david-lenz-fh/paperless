@@ -47,13 +47,26 @@ namespace business_layer
 
             try
             {
-                var documentEntity = new Document(
-                    filename: uploadedDocumentDto.Title,
-                    categoryId: null
-                );
+                var documentEntity = await _documentRepository.GetDocumentByFilename(uploadedDocumentDto.Title);
+                var isNewDocument = documentEntity == null;
+                if (isNewDocument)
+                {
+                    documentEntity = new Document(
+                        filename: uploadedDocumentDto.Title.Trim(),
+                        categoryId: null
+                    );
+                    var newDocumentId = await _documentRepository.CreateDocument(documentEntity);
+                    documentEntity.Id = newDocumentId;
+                    _logger.LogInformation("Dokument erfolgreich mit ID {DocumentId} in DB angelegt.", newDocumentId);
+                }
 
-                int newDocumentId = await _documentRepository.CreateDocument(documentEntity);
-                _logger.LogInformation("Dokument erfolgreich mit ID {DocumentId} in DB angelegt.", newDocumentId);
+                var documentId = documentEntity!.Id;
+                var existingVersions = (await _documentRepository.GetFilesByDocumentId(documentId)).ToList();
+                var nextVersion = existingVersions.Count == 0 ? 1 : existingVersions.Max(file => file.Version) + 1;
+                if (!isNewDocument)
+                {
+                    _logger.LogInformation("Vorhandenes Dokument mit ID {DocumentId} gefunden; Upload wird als Version {Version} gespeichert.", documentId, nextVersion);
+                }
 
                 // SHA-256 Hash berechnen
                 using var sha256 = SHA256.Create();
@@ -71,7 +84,7 @@ namespace business_layer
                     extension = ".pdf";
                 }
 
-                string objectName = $"doc_{newDocumentId}_v1{extension}";
+                string objectName = $"doc_{documentId}_v{nextVersion}{extension}";
 
                 // Datei in MinIO speichern
                 string storagePath = await _fileStorageService.UploadFileAsync(
@@ -82,33 +95,33 @@ namespace business_layer
                 );
 
                 _logger.LogInformation("Datei für Dokument ID {DocumentId} in MinIO unter '{StoragePath}' gespeichert.",
-                    newDocumentId, storagePath);
+                    documentId, storagePath);
 
 
                 var fileVersionEntity = new FileVersion(
-                    documentId: newDocumentId,
+                    documentId: documentId,
                     mimeType: uploadedDocumentDto.ContentType,
                     fileSizeInBytes: uploadedDocumentDto.FileSize,
                     fileHash: fileHash,
                     storagePath: storagePath,
                     aiSummary: "KI-Zusammenfassung wird noch generiert...",
-                    version: 1
+                    version: nextVersion
                 );
 
                 int fileVersionId = await _documentRepository.CreateFile(fileVersionEntity);
-                _logger.LogInformation("Initiale Dateiversion (Version 1) für Dokument ID {DocumentId} erfolgreich in DB erstellt.", newDocumentId);
+                _logger.LogInformation("Dateiversion {Version} für Dokument ID {DocumentId} erfolgreich in DB erstellt.", nextVersion, documentId);
 
                 var fileVersionDto = new FileVersionDto
                 {
                     Id = fileVersionId, 
-                    DocumentId = newDocumentId,
+                    DocumentId = documentId,
                     MimeType = uploadedDocumentDto.ContentType,
                     FileSizeInBytes = uploadedDocumentDto.FileSize,
                     FileHash = fileHash,
                     StoragePath = storagePath,
                     AiSummary = fileVersionEntity.AiSummary,
                     UploadDate = DateTime.UtcNow, 
-                    Version = 1
+                    Version = nextVersion
                 };
 
                 return fileVersionDto;
@@ -251,7 +264,7 @@ namespace business_layer
             return fileVersionId;
         }
 
-        public async Task<DocumentDownloadDto> DownloadDocument(int id)
+        public async Task<DocumentDownloadDto> DownloadDocument(int id, int? fileVersionId = null)
         {
             _logger.LogInformation("Starte Download für Dokument ID {DocumentId}.", id);
 
@@ -263,7 +276,9 @@ namespace business_layer
             }
 
             var files = (await _documentRepository.GetFilesByDocumentId(id)).ToList();
-            var latestFile = files.OrderByDescending(f => f.Version).FirstOrDefault();
+            var latestFile = fileVersionId.HasValue
+                ? files.FirstOrDefault(f => f.Id == fileVersionId.Value)
+                : files.OrderByDescending(f => f.Version).FirstOrDefault();
 
             if (latestFile == null || string.IsNullOrWhiteSpace(latestFile.StoragePath))
             {

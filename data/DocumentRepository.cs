@@ -67,6 +67,14 @@ namespace data
                 .Include(document => document.Category)
                 .FirstOrDefaultAsync(document => document.Id == id);
         }
+
+        public async Task<Document?> GetDocumentByFilename(string filename)
+        {
+            var normalizedFilename = filename.Trim().ToLower();
+            return await _context.Documents
+                .Include(document => document.Category)
+                .FirstOrDefaultAsync(document => document.Filename.Trim().ToLower() == normalizedFilename);
+        }
         public async Task<bool> DeleteFile(FileVersion file)
         {
             _context.FileVersions.Remove(file);

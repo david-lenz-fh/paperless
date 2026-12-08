@@ -21,10 +21,10 @@
                 {{ document.filename }}
               </div>
               <div class="category">
-                <div>Rezept</div>
+                <div>{{ document.category || 'Ohne Kategorie' }}</div>
               </div>
               <div class="actions">
-                <button (click)="null" class="btn btn-secondary">
+                <button (click)="viewFile(document)" class="btn btn-secondary">
                   View
                 </button>
                 <button (click)="onEditDocument(document)" class="btn btn-secondary">
@@ -45,7 +45,7 @@
         }
       </div>
       
-      <app-document-preview>
+      <app-document-preview [document]="selectedDocument()">
         
       </app-document-preview>
     </div>

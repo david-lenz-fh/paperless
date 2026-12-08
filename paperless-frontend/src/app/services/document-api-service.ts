@@ -44,6 +44,12 @@ export class DocumentApiService {
   getFilesByDocumentId(documentId: number): Observable<FileDto[]> {
     return this.http.get<FileDto[]>(`${this.apiUrl}/${documentId}/files`);
   }
+  downloadFile(documentId: number, fileVersionId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${documentId}/download`, {
+      params: { fileVersionId },
+      responseType: 'blob'
+    });
+  }
   updateDocument(fileDto: DocumentUpdateDto): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${fileDto.id}`, fileDto).pipe(
       tap(() => {

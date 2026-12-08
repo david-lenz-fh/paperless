@@ -18,6 +18,7 @@ namespace data.Interfaces
         public Task<int> AddCategory(DocumentCategory category);
         public Task<IEnumerable<Document>> GetAllDocuments();
         public Task<Document?> GetDocumentById(int id);
+        public Task<Document?> GetDocumentByFilename(string filename);
         public Task<IEnumerable<FileVersion>> GetFilesByDocumentId(int document_id);
         public Task<FileVersion?> GetFileById(int fileId);
     }

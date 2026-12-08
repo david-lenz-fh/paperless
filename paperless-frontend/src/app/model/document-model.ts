@@ -3,6 +3,7 @@
 export interface DocumentDto {
   id: number;
   filename: string;
+  category: string;
 }
 
 export interface DocumentUploadDto {
@@ -10,9 +11,12 @@ export interface DocumentUploadDto {
 }
 
 export interface FileDto {
-  id?: number;
-  name?: string;
-  path?: string;
+  id: number;
+  documentId: number;
+  mimeType: string;
+  fileSizeInBytes: number;
+  uploadDate: string;
+  version: number;
 }
 
 export interface DocumentUpdateDto {

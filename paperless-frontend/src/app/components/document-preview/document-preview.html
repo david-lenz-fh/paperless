@@ -1,18 +1,35 @@
-<div class="document-preview">
-    <img src="/img/placeholder.jpg" alt="Dokumentenvorschau">
-    <div>
-        <select>
-            <option>Version 5 (Current)</option>
-            <option>Version 4</option>
-            <option>Version 3</option>
-            <option>Version 2</option>
-            <option>Version 2</option>
-        </select>
-            <button class="btn btn-secondary">
-                Download
-            </button>
-            <button class="btn btn-secondary">
-                Delete
-            </button>
-    </div>
-</div>
+<section class="document-preview">
+  @if (document(); as selectedDocument) {
+    <h3>{{ selectedDocument.filename }}</h3>
+
+    @if (loading()) {
+      <div class="preview-message">Vorschau wird geladen …</div>
+    } @else if (previewUrl(); as url) {
+      @if (isPdf()) {
+        <iframe [src]="url" title="Dokumentenvorschau"></iframe>
+      } @else {
+        <img [src]="url" alt="Dokumentenvorschau">
+      }
+    } @else {
+      <div class="preview-message">{{ error() || 'Keine Dateiversion vorhanden.' }}</div>
+    }
+
+    @if (versions().length) {
+      <label for="document-version">Version</label>
+      <select id="document-version" [value]="selectedVersion()?.id" (change)="selectVersion(versions().find(v => v.id === +$any($event.target).value)!)">
+        @for (version of versions(); track version.id) {
+          <option [value]="version.id">
+            Version {{ version.version }}{{ version.version === versions()[0].version ? ' (Aktuell)' : '' }}
+            · {{ version.uploadDate | date:'short' }}
+          </option>
+        }
+      </select>
+
+      <button class="btn btn-secondary" type="button" (click)="downloadSelected()" [disabled]="!selectedVersion()">
+        Download
+      </button>
+    }
+  } @else {
+    <div class="preview-message">Wähle ein Dokument aus, um die Vorschau zu sehen.</div>
+  }
+</section>

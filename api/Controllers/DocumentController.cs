@@ -62,7 +62,7 @@ namespace api
 
             var objectKey = !string.IsNullOrWhiteSpace(fileVersion.StoragePath)
                 ? (fileVersion.StoragePath.Contains('/') ? fileVersion.StoragePath.Split('/').Last() : fileVersion.StoragePath)
-                : $"doc_{documentId}_v1{Path.GetExtension(file.FileName)}";
+                : $"doc_{documentId}_v{fileVersion.Version}{Path.GetExtension(file.FileName)}";
 
             _logger.LogInformation("Sende strukturierte Nachricht für Dokument ID {DocumentId} an RabbitMQ Queue.", documentId);
 
@@ -139,11 +139,11 @@ namespace api
         }
 
         [HttpGet("{id:int}/download")]
-        public async Task<IActionResult> DownloadFile(int id)
+        public async Task<IActionResult> DownloadFile(int id, [FromQuery] int? fileVersionId)
         {
             _logger.LogInformation("HTTP GET /api/Document/{Id}/download empfangen.", id);
 
-            var downloadDto = await _documentService.DownloadDocument(id);
+            var downloadDto = await _documentService.DownloadDocument(id, fileVersionId);
 
             return File(downloadDto.FileStream, downloadDto.ContentType, downloadDto.FileName);
         }

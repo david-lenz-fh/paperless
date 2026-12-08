@@ -19,6 +19,7 @@ export class DocumentList implements OnInit {
 
   searchTerm = signal('');
   documents = signal<DocumentDto[]>([]);
+  selectedDocument = signal<DocumentDto | null>(null);
 
   // Berechnet gefilterte Dokumente reaktiv
   filteredDocuments = computed(() => {
@@ -31,7 +32,9 @@ export class DocumentList implements OnInit {
 
     return list.filter(doc => {
       const name = doc.filename ?? '';
-      return name.toLowerCase().includes(search);
+      const category = doc.category ?? '';
+      return name.toLowerCase().includes(search)
+        || category.toLowerCase().includes(search);
     });
   });
 
@@ -56,7 +59,7 @@ export class DocumentList implements OnInit {
     });
   }
   viewFile(doc: DocumentDto){
-    console.log('Viewing document:', doc.id);
+    this.selectedDocument.set(doc);
   }
   onSearch(searchTerm: string): void {
     this.searchTerm.set(searchTerm);

@@ -1,4 +1,45 @@
-img{
+.document-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+img,
+iframe {
   width: 100%;
   aspect-ratio: 1 / 1.414;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f5f9;
+  object-fit: contain;
+}
+
+label {
+  font-weight: 600;
+}
+
+select {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+}
+
+.preview-message {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  padding: 1rem;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  text-align: center;
 }

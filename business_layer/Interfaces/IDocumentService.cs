@@ -12,7 +12,7 @@ namespace business_layer.Interfaces
         public Task<DocumentDto?> GetDocumentById(int id);
         public Task<IEnumerable<DocumentDto>> GetAllDocuments();
         public Task<FileVersionDto> UploadDocument(DocumentUploadDto uploadedFile);
-        public Task<DocumentDownloadDto> DownloadDocument(int id);
+        public Task<DocumentDownloadDto> DownloadDocument(int id, int? fileVersionId = null);
         public Task<bool> UpdateFileSummaryAndDocumentCategory(FileSummaryAndDocumentCategoryDto summaryCategory);
         public Task<bool> DeleteDocument(int id);
 
